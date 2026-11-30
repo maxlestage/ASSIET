@@ -13,7 +13,6 @@ const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here, "images");
 const assets = join(here, "..", "..", "site", "public", "assets");
 const logo = readFileSync(join(assets, "logo.svg"), "utf8");
-const maskable = readFileSync(join(assets, "icon-maskable.svg"), "utf8");
 
 const css = `
   :root { --cream:#fff8ec; --ink:#1f1a3d; --ink-2:#4a4470; --tomato:#ff5a5f; --sun:#ffd23f;
@@ -87,6 +86,37 @@ const bowl = `
 const chip = (word, color, rot) =>
   `<span class="pill" style="background:${color};transform:rotate(${rot}deg)">${word}</span>`;
 
+// Le frigo fermé de l'icône, en grand : la porte, le congélateur, la poignée tomate.
+const closedFridge = `
+  <rect x="384" y="214" width="360" height="680" rx="76" fill="#1f1a3d"/>
+  <rect x="360" y="190" width="360" height="680" rx="76" fill="#fff" stroke="#1f1a3d" stroke-width="28"/>
+  <line x1="360" y1="420" x2="720" y2="420" stroke="#1f1a3d" stroke-width="28"/>
+  <rect x="624" y="478" width="34" height="150" rx="17" fill="#ff5a5f" stroke="#1f1a3d" stroke-width="12"/>
+  <circle cx="462" cy="300" r="40" fill="#ffd23f" stroke="#1f1a3d" stroke-width="12"/>`;
+
+// Le frigo ouvert du site : les ingrédients en ronds de couleur sur les étagères.
+const openFridge = `
+  <rect x="384" y="214" width="360" height="680" rx="76" fill="#1f1a3d"/>
+  <rect x="360" y="190" width="360" height="680" rx="76" fill="#d2f1fc" stroke="#1f1a3d" stroke-width="28"/>
+  <line x1="360" y1="420" x2="720" y2="420" stroke="#1f1a3d" stroke-width="28"/>
+  <rect x="640" y="250" width="30" height="110" rx="15" fill="#fff" stroke="#1f1a3d" stroke-width="12"/>
+  <rect x="640" y="478" width="30" height="170" rx="15" fill="#fff" stroke="#1f1a3d" stroke-width="12"/>
+  <circle cx="450" cy="305" r="42" fill="#ff5a5f" stroke="#1f1a3d" stroke-width="12"/>
+  <circle cx="560" cy="305" r="42" fill="#ffd23f" stroke="#1f1a3d" stroke-width="12"/>
+  <circle cx="460" cy="540" r="50" fill="#2ec4a6" stroke="#1f1a3d" stroke-width="12"/>
+  <circle cx="570" cy="550" r="38" fill="#ff9f6b" stroke="#1f1a3d" stroke-width="12"/>
+  <rect x="414" y="680" width="100" height="100" rx="24" fill="#7b61ff" stroke="#1f1a3d" stroke-width="12"/>
+  <circle cx="586" cy="730" r="48" fill="#fff" stroke="#1f1a3d" stroke-width="12"/>`;
+
+function profile(background, fridge, a, b) {
+  return `<div style="width:1080px;height:1080px;background:${background}">
+    <svg viewBox="0 0 1080 1080" width="1080" height="1080">
+      <circle cx="800" cy="250" r="70" fill="${a}" stroke="#1f1a3d" stroke-width="16"/>
+      <circle cx="270" cy="800" r="54" fill="${b}" stroke="#1f1a3d" stroke-width="16"/>
+      <g transform="translate(540 540) scale(.92) translate(-540 -530)">${fridge}</g>
+    </svg></div>`;
+}
+
 const slides = {
   // 1. L'accroche : la phrase du site, le frigo dessiné.
   "post-1.png": `<div class="slide">${top(1)}
@@ -156,14 +186,23 @@ const slides = {
       <p class="lead" style="font-size:37px">Dites-nous en commentaire ce qu'il y a<br>dans <b style="color:var(--ink)">votre</b> frigo : la recette de demain,<br>c'est peut-être la vôtre.</p>
     </div></div>`,
 
-  // La photo de profil : l'icône de l'app, centrée pour le rond d'Instagram.
-  "profil.png": `<div style="width:1080px;height:1080px;background:#4cc9f0;display:grid;place-items:center">
-    <div style="width:1080px;height:1080px">${maskable.replace("<svg ", '<svg width="1080" height="1080" ')}</div></div>`,
+  // Les photos de profil, dessinées pour le rond d'Instagram (tout tient dans un cercle de
+  // 1080 px) et lisibles en tout petit (110 px dans le fil) : un trait épais, peu de détails.
+  "profil-frigo.png": profile("#4cc9f0", closedFridge, "#ffd23f", "#ff5a5f"),
+  "profil-ouvert.png": profile("#ffd23f", openFridge, "#ff5a5f", "#2ec4a6"),
+  "profil-bandeaux.png": `<div style="width:1080px;height:1080px;background:#fff8ec;display:grid;place-items:center">
+    <svg viewBox="0 0 1080 1080" width="1080" height="1080">
+      ${[["#ff5a5f", 0], ["#ffd23f", 72], ["#2ec4a6", 144], ["#4cc9f0", 216], ["#7b61ff", 288]]
+        .map(([c, a]) => `<path d="M540 540 L540 0 A540 540 0 0 1 ${540 + 540 * Math.sin((72 * Math.PI) / 180)} ${540 - 540 * Math.cos((72 * Math.PI) / 180)} Z" fill="${c}" transform="rotate(${a} 540 540)"/>`)
+        .join("")}
+      <circle cx="540" cy="540" r="430" fill="#fff8ec" stroke="#1f1a3d" stroke-width="18"/>
+      <g transform="translate(540 560) scale(.8) translate(-540 -540)">${closedFridge}</g>
+    </svg></div>`,
 };
 
 const browser = await chromium.launch();
 for (const [file, body] of Object.entries(slides)) {
-  const square = file === "profil.png";
+  const square = file.startsWith("profil");
   const page = await browser.newPage({ viewport: { width: 1080, height: square ? 1080 : 1350 } });
   await page.setContent(`<html><head><style>${css}</style></head><body>${body}</body></html>`);
   await page.evaluate(() => document.fonts.ready);

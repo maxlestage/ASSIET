@@ -9,7 +9,8 @@ node marketing/instagram/render.mjs     # Playwright et Chromium installés
 
 | Fichier | Usage | Taille |
 |---|---|---|
-| `images/profil.png` | la photo de profil (l'icône de l'app, tient dans le rond) | 1080 × 1080 |
+| `images/profil-frigo.png` | la photo de profil conseillée : le frigo de l'icône, fond bleu | 1080 × 1080 |
+| `images/profil-ouvert.png`, `profil-bandeaux.png` | deux autres photos de profil, au choix | 1080 × 1080 |
 | `images/post-1.png` … `post-4.png` | le premier post, un carrousel en 4:5 | 1080 × 1350 |
 
 ## 1. Créer le compte (5 minutes, depuis le téléphone)
@@ -22,7 +23,10 @@ main, dans l'app Instagram.
    `frigovide.app` · `frigo.vide` · `frigovide_app` · `lefrigovide`
 3. **Nom affiché** : `Frigo vide · recettes anti-gaspi` (le nom affiché est cherché par
    Instagram : les mots « recettes » et « anti-gaspi » aident à être trouvé).
-4. **Photo de profil** : `images/profil.png`.
+4. **Photo de profil** : `images/profil-frigo.png`. C'est la plus lisible en petit et la même
+   silhouette que l'icône de l'app. Les deux autres sont `profil-ouvert.png` (le frigo ouvert
+   sur fond jaune) et `profil-bandeaux.png` (l'anneau aux cinq couleurs du site). Toutes sont
+   dessinées pour le rond d'Instagram : rien d'important n'est coupé dans les coins.
 5. **Passer en compte professionnel** : Paramètres → Type de compte et outils → Passer à un
    compte professionnel → catégorie **Application** (statistiques gratuites, et nécessaire
    plus tard pour publier automatiquement par l'API).
