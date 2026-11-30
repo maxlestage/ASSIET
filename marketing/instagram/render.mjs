@@ -1,6 +1,6 @@
 // Les images du compte Instagram, dessinées par Chromium dans le style du site
 // (plat, bordures épaisses, ombres décalées) : la photo de profil et le premier post,
-// un carrousel de quatre images en 4:5 (1080 × 1350, le format le plus grand du fil).
+// un carrousel de six images en 4:5 (1080 × 1350, le format le plus grand du fil).
 //
 //   node marketing/instagram/render.mjs     (Playwright et Chromium installés)
 import { createRequire } from "node:module";
@@ -42,7 +42,7 @@ const css = `
 `;
 
 const brand = `<div class="brand">${logo}<span>Frigo vide</span></div>`;
-const top = (n) => `<div class="stripes"></div>${brand}<div class="page">${n}/4</div>`;
+const top = (n) => `<div class="stripes"></div>${brand}<div class="page">${n}/6</div>`;
 const swipe = `<div class="swipe">Glissez <b>→</b></div>`;
 
 // Le frigo du site, ouvert : une étagère d'ingrédients en ronds de couleur.
@@ -82,6 +82,11 @@ const bowl = `
   <path d="M130 270 h340" stroke="#fff" stroke-width="16" stroke-linecap="round" opacity=".55"/>
   <rect x="200" y="380" width="200" height="34" rx="12" fill="#ff5a5f" stroke="#1f1a3d" stroke-width="7"/>
 </svg>`;
+
+// Une liste d'ingrédients : la quantité en gras, alignée en colonne.
+const ingredients = (rows) =>
+  `<div style="display:grid;grid-template-columns:auto 1fr;gap:12px 26px;margin-top:18px;font-size:38px;line-height:1.25">
+    ${rows.map(([q, what]) => `<b style="font-weight:900">${q}</b><span style="font-weight:600">${what}</span>`).join("")}</div>`;
 
 const chip = (word, color, rot) =>
   `<span class="pill" style="background:${color};transform:rotate(${rot}deg)">${word}</span>`;
@@ -156,8 +161,8 @@ const slides = {
         <div style="font-size:34px;font-weight:700;color:var(--ink-2)">ingrédients déjà là</div>
       </div>
       <div class="card" style="padding:34px 38px">
-        <div style="font-size:72px;font-weight:900;letter-spacing:-3px">≈ 1 h 30</div>
-        <div style="font-size:34px;font-weight:700;color:var(--ink-2)">surtout du mijotage</div>
+        <div style="font-size:72px;font-weight:900;letter-spacing:-3px">≈ 50 min</div>
+        <div style="font-size:34px;font-weight:700;color:var(--ink-2)">dont 35 qui mijotent</div>
       </div>
       <div class="card" style="grid-column:1/3;padding:30px 38px;font-size:38px;font-weight:700;line-height:1.4">
         À trouver : <span style="color:var(--tomato)">gingembre, coriandre</span><br>
@@ -165,8 +170,49 @@ const slides = {
       </div>
     </div></div>`,
 
-  // 4. Comment ça marche, et où trouver l'app.
-  "post-4.png": `<div class="slide">${top(4)}
+  // 4. Les ingrédients, pour 2 bols : ce qui est déjà dans le frigo, puis ce qui manque.
+  "post-4.png": `<div class="slide" style="background-color:#c8f3e8">${top(4)}
+    <h2 style="margin-top:90px">Les ingrédients</h2>
+    <p class="lead" style="margin-top:10px;font-size:38px">Pour 2 bols</p>
+    <div class="card" style="margin-top:44px;padding:30px 40px">
+      <p style="font-size:32px;font-weight:800;color:var(--mint);letter-spacing:1px">✓ DÉJÀ DANS LE FRIGO</p>
+      ${ingredients([
+        ["225 g", "de poulet en lamelles"],
+        ["100 g", "de riz blanc"],
+        ["1 c. à s.", "d'oignon finement émincé"],
+        ["2 L", "d'eau"],
+        ["1 pincée", "de sel et de poivre blanc"],
+      ])}
+    </div>
+    <div class="card" style="margin-top:32px;padding:30px 40px;background:#ffd6d7">
+      <p style="font-size:32px;font-weight:800;color:var(--tomato);letter-spacing:1px">+ À ACHETER</p>
+      ${ingredients([
+        ["1 morceau", "de gingembre frais (5 cm)"],
+        ["1 bouquet", "de coriandre, facultatif"],
+      ])}
+    </div></div>`,
+
+  // 5. Les étapes, d'après la recette de TheMealDB.
+  "post-5.png": `<div class="slide" style="background-color:#e3ddff">${top(5)}
+    <h2 style="margin-top:90px">La recette</h2>
+    <div style="display:grid;gap:22px;margin-top:44px">
+      ${[
+        ["#ffd23f", "Mariner", "le poulet avec le sel, le poivre et 1 c. à café de jus de gingembre (râpé puis pressé)."],
+        ["#4cc9f0", "Rincer", "le riz deux ou trois fois, puis l'égoutter."],
+        ["#ff9f6b", "Cuire", "le riz dans les 2 L d'eau : à feu vif jusqu'à l'ébullition, puis 25 min à feu doux en remuant de temps en temps."],
+        ["#2ec4a6", "Ajouter", "le poulet, 10 min à feu doux."],
+        ["#ff5a5f", "Finir", "avec l'oignon, le gingembre en lamelles, sel, poivre. Coriandre sur le dessus."],
+      ]
+        .map(
+          ([c, verb, rest], i) => `<div class="card" style="display:flex;gap:28px;align-items:center;padding:22px 30px">
+          <span style="flex:none;display:grid;place-items:center;width:78px;height:78px;border-radius:50%;background:${c};border:6px solid var(--ink);font-size:42px;font-weight:900">${i + 1}</span>
+          <span style="font-size:33px;font-weight:600;line-height:1.3"><b style="font-weight:900">${verb}</b> ${rest}</span></div>`,
+        )
+        .join("")}
+    </div></div>`,
+
+  // 6. Comment ça marche, et où trouver l'app.
+  "post-6.png": `<div class="slide">${top(6)}
     <h2 style="margin-top:70px">À votre tour !</h2>
     <div style="display:grid;gap:24px;margin-top:48px">
       ${[
