@@ -165,6 +165,12 @@ brew install xcodegen && xcodegen       # crée FrigoVide.xcodeproj
 open FrigoVide.xcodeproj                # Xcode avec le SDK iOS 26 ou plus récent
 ```
 
+## Instagram
+
+`marketing/instagram/` : la photo de profil, le premier post (un carrousel de quatre images
+dessinées dans le style du site par `render.mjs`), la bio, la légende et les étapes pour
+ouvrir le compte.
+
 ## Développer
 
 ```sh
